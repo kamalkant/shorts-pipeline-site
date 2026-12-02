@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b0d">
+  <title>Shorts Studio</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">Shorts Studio</div>
+    <div id="pc" class="pill off" title="PC का आख़िरी check-in">● PC ?</div>
+  </header>
+
+  <main id="app"><p class="muted center">लोड हो रहा है…</p></main>
+
+  <nav id="tabs" class="tabs" hidden>
+    <button data-tab="today">आज</button>
+    <button data-tab="running">चल रहे</button>
+    <button data-tab="review">Review</button>
+    <button data-tab="history">History</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+
+  <div id="toast" class="toast" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
