@@ -285,7 +285,15 @@ function viewSettings() {
       <button class="gold" id="sSave" style="margin-top:10px">Save</button>
     </div>
     <div class="card"><h3>ElevenLabs credits</h3><p>${esc(credits)}</p></div>
-    <div class="card"><h3>Account</h3><p class="small muted">${esc(state.session.user.email)}</p><button id="logout">Logout</button></div>`;
+    <div class="card"><h3>Account</h3><p class="small muted">${esc(state.session.user.email)}</p>
+      <label for="newPass">नया password (कम से कम 8 अक्षर)</label>
+      <input id="newPass" type="password" autocomplete="new-password">
+      <div class="row" style="margin-top:10px"><button class="gold" id="setPass">Password सेट करो</button><button id="logout">Logout</button></div></div>`;
+  $('#setPass').onclick = async () => {
+    const p = $('#newPass').value;
+    if (p.length < 8) return toast('Password कम से कम 8 अक्षर का रखिए');
+    if (await run(sb.auth.updateUser({ password: p }), 'Password सेट हो गया')) $('#newPass').value = '';
+  };
   $('#sSave').onclick = async () => {
     const patch = { max_new_per_day: Number($('#sMax').value), topics_time: $('#sTime').value, voice_id: $('#sVoice').value.trim(),
       auto_upload: $('#sAuto').checked, updated_at: new Date().toISOString() };
@@ -306,10 +314,23 @@ function viewLogin() {
   app.innerHTML = `
     <div class="card login">
       <h2>Login</h2>
-      <p class="small muted">अपना email डालिए। उस पर एक login link आएगा।</p>
+      <label for="email">Email</label>
       <input id="email" type="email" autocomplete="email" placeholder="you@gmail.com">
-      <button class="gold" id="send" style="margin-top:10px;width:100%">Login link भेजो</button>
+      <label for="pass">Password</label>
+      <input id="pass" type="password" autocomplete="current-password" placeholder="••••••••">
+      <button class="gold" id="login" style="margin-top:12px;width:100%">Login</button>
+      <p class="small muted center" style="margin:14px 0 6px">Password नहीं है? Email पर link मँगाइए (घंटे में 2 बार ही)</p>
+      <button id="send" style="width:100%">Login link भेजो</button>
     </div>`;
+  const doLogin = async () => {
+    const email = $('#email').value.trim(), password = $('#pass').value;
+    if (!email || !password) return toast('Email और password डालिए');
+    $('#login').disabled = true;
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) { toast(error.message === 'Invalid login credentials' ? 'Email या password गलत है' : error.message); $('#login').disabled = false; }
+  };
+  $('#login').onclick = doLogin;
+  $('#pass').onkeydown = (e) => { if (e.key === 'Enter') doLogin(); };
   $('#send').onclick = async () => {
     const email = $('#email').value.trim();
     if (!email) return toast('Email डालिए');
